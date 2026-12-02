@@ -197,9 +197,4 @@ plt.plot(df['x'], df['y_pred']);
 
 print(m , b)
 
-df['x0'] = 1
-XT = df[['x','x0']].T
-XTX = XT @ df[['x','x0']]
-inv = np.linalg.pinv(XTX)
-theta = (inv@XT)@df['y']
-print(theta)
+https://pythoncompiler.io/
