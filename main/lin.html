@@ -1,0 +1,205 @@
+1) Нарисуйте три точки, линию и MAE. Производную берите через wolframalpha.
+# https://www.desmos.com/calculator
+(x1, y1) #(2, 2)
+(x2, y2) #(0.5, 1.5)
+(x3, y3) #(1, 1)
+f(x) = mx + b
+e1=y1-f(x1)
+e2=y2-f(x2)
+e3=y3-f(x3)
+(|e1|+|e2|+|e3|)/3
+Меняйте ползунками m и b, чтобы MAE было минимальным.
+
+https://www.wolframalpha.com/
+derivative |y-m*x-b|
+В калькуляторе запишите:
+((x1e1)/|e1| + (x2e2)/|e2| + (x3e3)/|e3|)/3
+
+derivative |y-m*x-b| with respect to b
+(e1/|e1| + e2/|e2| + e3/|e3|)/3
+
+2) Вдумчиво выполните код блокнота Gradient_descent.ipynb
+
+3) Введите в desmos MSE. Найдите m, b численным методом.
+
+3.1) derivative (y-m*x-b)^2 with respect to m
+3.2) В desmos перенести формулу
+3.3) В код перенести формулу
+3.4 - 3.6) Повторить всё with respect to b
+
+4) Сравните аналитический и численный метод расчета.
+# https://en.wikipedia.org/wiki/Linear_least_squares
+df['x0'] = 1
+XT = df[['x','x0']].T
+XTX = XT @ df[['x','x0']]
+inv = np.linalg.pinv(XTX)
+theta = (inv@XT)@df['y']
+print(theta)
+
+И ещё сравнить с модулем из sklearn
+from sklearn.linear_model import LinearRegression
+model = LinearRegression()
+model.fit(df[['x']], df['y'])
+print(model.coef_, model.intercept_)
+
+4.2) Обучите SGDRegressor и постройте график с точками и линией.
+
+5) Используйте sympy, чтобы продифференцировать MSE.
+from sympy import *
+x, y, m, b = Symbol('x', real=True), Symbol('y', real=True), Symbol('m', real=True), Symbol('b', real=True)
+diff(Abs(y - x*m - b), m)
+
+5.2) Запустите градиентный спуск в desmos по производным MSE, как на скрине
+
+
+LogReg
+6) Воссоздать всё по скриншоту
+https://www.desmos.com/calculator
+
+import pandas as pd
+import numpy as np
+from matplotlib import pyplot as plt
+df = pd.DataFrame({'x': [0.1, 1.3, 2, 2.9, 3.6, 5.1], 'y': [0, 0, 1, 0, 1, 1]})
+df.plot.scatter(x='x', y='y');
+
+df = df[['x', 'y']].copy()
+m, b = 1, 1
+df['y_pred'] = df['x'] * m + b
+def chart():
+  plt.xlim(-2, 7)
+  plt.ylim(-1, 2)
+  plt.scatter(df['x'], df['y'])
+  plt.plot(df['x'], df['y_pred']);
+chart()
+
+6.2) Нарисуйте график сигмоиды из скриншота, где m и b = 1
+df = df[['x', 'y']].copy()
+m, b = 1, 1
+df['y_pred'] = ...
+
+7) www.wolframalpha.com
+diff |y - 1/(1+exp(-(m*x+b)))|
+diff |y - 1/(1+exp(-(m*x+b)))| with respect to b
+
+7.2) I <3 SymPy
+from sympy import *
+from sympy.abc import x, y, m, b
+x, y, m, b = symbols('x y m b', real=True)
+e = Abs(y - 1/(1+exp(-(m*x+b))))
+e
+
+#init_printing(use_latex='matplotlib')
+init_printing(pretty_print=False)
+#init_printing(pretty_print=True)
+
+diff(e, m)
+diff(e, b)
+
+8) Напишите градиентный спуск и постройте график
+df = df[['x', 'y']].copy()
+m, b = 1, 1
+nu = 0.01
+n = 300
+...
+
+Минус в начале уберите у производной
+Подберите nu и n, чтобы стало похоже на сигмоиду
+
+9) Посчитайте likelihood через операции в numpy
+- выбрать все df['y'] == 1
+- взять y_pred, где y был 1
+- перемножить все числа в векторе (.prod()) (L+)
+- выбрать все y == 0
+- взять y_pred, где y был 0
+- вычесть из 1 все числа из вектора по отдельности
+- перемножить все числа в векторе (L-)
+- перемножить L+ и L- (likelihood)
+- -np.log(likelihood)/df['y'].size (Log loss!!!)
+
+10) Log был взят, чтобы log(A*B) = log(A) + log(B)
+- выбрать все df['y'] == 1
+- взять y_pred, где y был 1
+- log всех чисел в векторе
+- просуммировать все числа в векторе
+- аналогично всё проделать с y == 0
+- в процессе не забыть 1 - вероятность каждого события
+- просуммировать суммы, умножить на -1 и разделить на df['y'].size (Log loss!!!)
+
+10.2) Запустить код
+y_true, y_pred = df['y'], df['y_pred']
+log_likelihood_elements = y_true*np.log(y_pred) + (1-y_true)*np.log(1-y_pred)
+-np.sum(log_likelihood_elements)/len(y_true)
+
+# use log_loss function
+df['y_pred_reverse'] = 1 - df['y_pred']
+y_pred_proba = df[['y_pred_reverse', 'y_pred']].values.tolist()
+print(y_pred_proba)
+from sklearn.metrics import log_loss
+log_loss(df['y'], y_pred_proba)
+
+
+
+##########################
+
+
+import pandas as pd
+import numpy as np
+from matplotlib import pyplot as plt
+
+df = pd.DataFrame({'x':[2, 0.5, 1], 'y':[2, 1.5, 1]})
+plt.scatter(df['x'], df['y'])
+m, b = 1, 1
+df['y_pred'] = df['x'] * m + b
+print(df)
+
+plt.scatter(df['x'], df['y'])
+plt.plot(df['x'], df['y_pred'])
+
+df['err_abs'] = np.abs(df['y']-df['y_pred'])
+df['err_abs'].mean()
+df['m_change'] = df['x'] * (df['y']-df['y_pred'])/np.abs(df['y']-df['y_pred'])
+df['m_change'] = df['x'] * np.sign(df['y']-df['y_pred'])
+df['m_change'].mean()
+
+df['b_change'] = np.sign(df['y']-df['y_pred'])
+df['b_change'].mean()
+nu = 0.1
+print(m , b)
+m = m + nu * df['m_change'].mean()
+b = b + nu * df['b_change'].mean()
+print(m , b)
+
+df['y_pred'] = df['x'] * m + b
+plt.scatter(df['x'], df['y'])
+plt.plot(df['x'], df['y_pred'])
+
+df['err_abs'] = np.abs(df['y']-df['y_pred'])
+df['err_abs'].mean()
+
+
+df = df[['x', 'y']].copy()
+m, b = 1, 1
+nu = 0.01
+n = 100
+df['y_pred'] = df['x'] * m + b
+for i in range(n):
+  df['m_change'] = df['x'] * np.sign(df['y']-df['y_pred'])
+  df['b_change'] = np.sign(df['y']-df['y_pred'])
+  m = m + nu * df['m_change'].mean()
+  b = b + nu * df['b_change'].mean()
+  df['y_pred'] = df['x'] * m + b
+  df['err_abs'] = np.abs(df['y']-df['y_pred'])
+  print(df['err_abs'].mean())
+
+
+plt.scatter(df['x'], df['y'])
+plt.plot(df['x'], df['y_pred']);
+
+print(m , b)
+
+df['x0'] = 1
+XT = df[['x','x0']].T
+XTX = XT @ df[['x','x0']]
+inv = np.linalg.pinv(XTX)
+theta = (inv@XT)@df['y']
+print(theta)
