@@ -481,6 +481,15 @@ w = lambda i: x(sum([int(n) for n in ''.join(i.split()).replace('0','9').replace
 w(s)
 
 
+s = '5 5  5 5 5 5 5'
+x = lambda i: round(i + 0.0001)
+w = lambda i: x(
+    int(i.split()[0]) * 0.4 +
+    sum(int(n) for n in i.split()[1:5]) / 4 * 0.2 +
+    sum(int(n) for n in i.split()[5:7]) * 0.4
+)
+w(s)
+
 
 (sum([int(i) for i in ''.join(s.split()).replace('0','9')])/140*6)+4
 
