@@ -373,8 +373,8 @@
             <td><span class="green miss">5</span> <span class="blue miss">5</span></td>
             <td><span class="purple">8</span></td>
             <td><span class="red">9 10 6 10</span></td>
-            <td><span class="cyan"></span></td>
-            <td><span class="pink"></span></td>
+            <td><span class="cyan">6 5</span></td>
+            <td><span class="pink">7</span></td>
           </tr>
           <tr>
             <td>14</td>
@@ -533,7 +533,7 @@ x = lambda i: round(i + 0.0001)
 w = lambda i: x(
     int(i.split()[0]) * 0.4 +
     sum(int(n) for n in i.split()[1:5]) / 4 * 0.2 +
-    sum(int(n) for n in i.split()[5:7]) * 0.4
+    sum(int(n) for n in i.split()[5:7]) / 2 * 0.4
 )
 w(s)
 

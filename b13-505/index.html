@@ -486,7 +486,7 @@ x = lambda i: round(i + 0.0001)
 w = lambda i: x(
     int(i.split()[0]) * 0.4 +
     sum(int(n) for n in i.split()[1:5]) / 4 * 0.2 +
-    sum(int(n) for n in i.split()[5:7]) * 0.4
+    sum(int(n) for n in i.split()[5:7]) / 2 * 0.4
 )
 w(s)
 
